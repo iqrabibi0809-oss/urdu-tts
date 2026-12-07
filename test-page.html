@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Urdu &amp; English Text to Speech — Test Page (NO-BACKEND edition)</title>
+</head>
+<body style="margin:0;padding:16px;background:#f4f7f5">
+<!-- TEST PAGE: this file simply wraps blogger-tool-code-NOBACKEND.html in a full page
+     so it can be opened directly in a browser. The tool code inside is identical
+     to the Blogger fragment. -->
+<!-- ============================================================
+     Urdu & English Text to Speech — NO-BACKEND edition
+     There is NO server, NO backend address and NOTHING to
+     configure. The voices are made inside each visitor's own
+     browser, on this one page.
+     Paste ALL of this into Blogger:
+       Layout -> Add a Gadget -> HTML/JavaScript -> paste -> Save
+     OR into a Blogger Page in "HTML view" (a Page is better — it
+     gives the tool its own clean address).
+     ============================================================ -->
+<style>
+  .utt-wrap{--utt-green:#0b6e4f;--utt-dark:#084c37;--utt-bg:#f4f7f5;--utt-card:#fff;--utt-ink:#1c2420;--utt-muted:#5b6b62;--utt-line:#dbe5de;max-width:860px;margin:0 auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--utt-ink);line-height:1.55}
+  .utt-wrap *{box-sizing:border-box}
+  .utt-head{background:linear-gradient(135deg,var(--utt-green),var(--utt-dark));color:#fff;padding:26px 16px 20px;text-align:center;border-radius:14px}
+  .utt-head h2{margin:0 0 6px;font-size:clamp(23px,5vw,34px);color:#fff}
+  .utt-head p{margin:0;opacity:.92;font-size:clamp(14px,3vw,17px)}
+  .utt-urdu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif}
+  .utt-card{background:var(--utt-card);border:1px solid var(--utt-line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .utt-card textarea{width:100%;min-height:170px;padding:14px;font-size:19px;line-height:2;border:1.5px solid var(--utt-line);border-radius:10px;resize:vertical;background:#fcfefd;font-family:inherit}
+  .utt-card textarea.utt-ltr{font-size:17px;line-height:1.6}
+  .utt-card textarea:focus{outline:2px solid var(--utt-green);border-color:var(--utt-green)}
+  .utt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .utt-count{color:var(--utt-muted);font-size:14px}
+  .utt-modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
+  .utt-mode{border:2px solid var(--utt-line);border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;background:#fcfefd;font-weight:700;font-size:15.5px}
+  .utt-mode .utt-sub{display:block;font-weight:400;color:var(--utt-muted);font-size:13px;margin-top:2px}
+  .utt-mode.utt-selected{border-color:var(--utt-green);background:#eaf5ef}
+  .utt-voices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .utt-voice{border:2px solid var(--utt-line);border-radius:12px;padding:14px;cursor:pointer;text-align:center;background:#fcfefd}
+  .utt-voice.utt-selected{border-color:var(--utt-green);background:#eaf5ef}
+  .utt-voice .utt-name{font-weight:700;font-size:18px}
+  .utt-voice .utt-sub{color:var(--utt-muted);font-size:14px}
+  .utt-card input[type=range]{width:100%}
+  .utt-card button{border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+  .utt-primary{background:var(--utt-green);color:#fff;width:100%;font-size:18px;padding:15px}
+  .utt-primary:disabled{background:#9db8ad;cursor:wait}
+  .utt-translate-btn{background:#34584a;color:#fff;width:100%;font-size:17px;padding:13px}
+  .utt-translate-btn:disabled{background:#9db8ad;cursor:wait}
+  .utt-ghost{background:#eef3f0;color:var(--utt-ink);border:1px solid var(--utt-line)}
+  .utt-small{font-size:14px;padding:9px 14px}
+  .utt-status{min-height:24px;margin-top:10px;font-size:15px}
+  .utt-status.utt-error{color:#b3261e}
+  .utt-status.utt-ok{color:var(--utt-dark)}
+  .utt-result{display:none;margin-top:14px}
+  .utt-result audio{width:100%;margin:8px 0}
+  .utt-downloads{display:flex;flex-wrap:wrap;gap:10px}
+  .utt-downloads a{background:var(--utt-green);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:600}
+  .utt-downloads a.utt-secondary{background:#34584a}
+  .utt-card h3{font-size:17px;margin:16px 0 6px}
+  .utt-hidden{display:none}
+  @media (max-width:560px){.utt-modes{grid-template-columns:1fr}}
+</style>
+
+<div class="utt-wrap" id="uttRoot">
+  <div class="utt-head">
+    <h2>Urdu &amp; English Text to Speech</h2>
+    <p>Turn Urdu or English text into a natural voice — free, no login, download the MP3.<br/>
+    <span class="utt-urdu" dir="rtl">اردو اور انگریزی تحریر کو آواز میں بدلیں — مفت، بغیر اکاؤنٹ کے</span></p>
+  </div>
+
+  <section class="utt-card" aria-label="Text to speech tool">
+    <div class="utt-modes" role="tablist" aria-label="Choose a mode">
+      <div class="utt-mode utt-selected" id="uttModeUrdu" role="tab" tabindex="0" aria-selected="true">🟢 Urdu Voice<span class="utt-sub">Urdu text → Urdu speech</span></div>
+      <div class="utt-mode" id="uttModeEnglish" role="tab" tabindex="0" aria-selected="false">🔵 English Voice<span class="utt-sub">English text → English speech</span></div>
+      <div class="utt-mode" id="uttModeTranslate" role="tab" tabindex="0" aria-selected="false">🔁 English → Urdu<span class="utt-sub">Translate, then Urdu speech</span></div>
+    </div>
+
+    <!-- URDU MODE -->
+    <div id="uttPanelUrdu">
+      <label for="uttTextUrdu"><strong>Your Urdu text</strong></label>
+      <textarea id="uttTextUrdu" dir="rtl" class="utt-urdu" placeholder="اپنا اردو متن یہاں لکھیں یا پیسٹ کریں…" maxlength="10000"></textarea>
+      <div class="utt-row">
+        <span class="utt-count"><span id="uttCountUrdu">0</span> / 10,000 characters</span>
+        <span>
+          <button class="utt-ghost utt-small" id="uttSampleUrduBtn" type="button">Try sample text</button>
+          <button class="utt-ghost utt-small" id="uttClearUrduBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <h3>Choose a voice</h3>
+      <div class="utt-voices">
+        <div class="utt-voice utt-selected" data-utt-voice="uzma" role="button" tabindex="0" aria-pressed="true">
+          <div class="utt-name">Uzma — <span class="utt-urdu">عظمیٰ</span></div>
+          <div class="utt-sub">Female · Pakistan Urdu</div>
+        </div>
+        <div class="utt-voice" data-utt-voice="asad" role="button" tabindex="0" aria-pressed="false">
+          <div class="utt-name">Asad — <span class="utt-urdu">اسد</span></div>
+          <div class="utt-sub">Male · Pakistan Urdu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGLISH MODE -->
+    <div id="uttPanelEnglish" class="utt-hidden">
+      <label for="uttTextEnglish"><strong>Your English text</strong></label>
+      <textarea id="uttTextEnglish" dir="ltr" class="utt-ltr" placeholder="Type or paste your English text here…" maxlength="10000"></textarea>
+      <div class="utt-row">
+        <span class="utt-count"><span id="uttCountEnglish">0</span> / 10,000 characters</span>
+        <span>
+          <button class="utt-ghost utt-small" id="uttSampleEnglishBtn" type="button">Try sample text</button>
+          <button class="utt-ghost utt-small" id="uttClearEnglishBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <h3>Choose a voice</h3>
+      <div class="utt-voices">
+        <div class="utt-voice utt-selected" data-utt-voice="aria" role="button" tabindex="0" aria-pressed="true">
+          <div class="utt-name">Aria</div>
+          <div class="utt-sub">Female · American English</div>
+        </div>
+        <div class="utt-voice" data-utt-voice="guy" role="button" tabindex="0" aria-pressed="false">
+          <div class="utt-name">Guy</div>
+          <div class="utt-sub">Male · American English</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSLATE MODE -->
+    <div id="uttPanelTranslate" class="utt-hidden">
+      <label for="uttTextEnSource"><strong>Your English text</strong></label>
+      <textarea id="uttTextEnSource" dir="ltr" class="utt-ltr" placeholder="Type or paste English text to translate into Urdu…" maxlength="5000"></textarea>
+      <div class="utt-row">
+        <span class="utt-count"><span id="uttCountEnSource">0</span> / 5,000 characters</span>
+        <span>
+          <button class="utt-ghost utt-small" id="uttSampleTranslateBtn" type="button">Try sample text</button>
+          <button class="utt-ghost utt-small" id="uttClearTranslateBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <div style="margin:12px 0">
+        <button class="utt-translate-btn" id="uttTranslateBtn" type="button">🔁 Translate to Urdu</button>
+        <div class="utt-status" id="uttTranslateStatus" role="status"></div>
+      </div>
+      <label for="uttTextTranslated"><strong>Urdu translation</strong> <span class="utt-count">(you can edit it before generating the voice)</span></label>
+      <textarea id="uttTextTranslated" dir="rtl" class="utt-urdu" placeholder="ترجمہ یہاں ظاہر ہوگا…" maxlength="10000"></textarea>
+      <div class="utt-row">
+        <span class="utt-count"><span id="uttCountTranslated">0</span> / 10,000 characters</span>
+      </div>
+      <h3>Choose a voice for the translation</h3>
+      <div class="utt-voices">
+        <div class="utt-voice utt-selected" data-utt-voice="uzma" role="button" tabindex="0" aria-pressed="true">
+          <div class="utt-name">Uzma — <span class="utt-urdu">عظمیٰ</span></div>
+          <div class="utt-sub">Female · Pakistan Urdu</div>
+        </div>
+        <div class="utt-voice" data-utt-voice="asad" role="button" tabindex="0" aria-pressed="false">
+          <div class="utt-name">Asad — <span class="utt-urdu">اسد</span></div>
+          <div class="utt-sub">Male · Pakistan Urdu</div>
+        </div>
+      </div>
+    </div>
+
+    <label for="uttRate"><strong>Speed:</strong> <span id="uttRateLabel">Normal</span></label>
+    <input type="range" id="uttRate" min="-20" max="50" step="5" value="0"/>
+
+    <button class="utt-primary" id="uttGenerateBtn" type="button">🔊 Generate Voice &amp; MP3</button>
+    <div class="utt-row" style="margin-top:10px">
+      <button class="utt-ghost" id="uttPreviewBtn" type="button">▶ Preview with browser voice</button>
+      <span class="utt-count">Preview uses your own device's voice — handy for a quick listen.</span>
+    </div>
+    <div class="utt-status" id="uttStatus" role="status"></div>
+
+    <div class="utt-result" id="uttResult">
+      <audio id="uttPlayer" controls="controls"></audio>
+      <div class="utt-downloads">
+        <a id="uttMp3Link" href="#" download="voice.mp3">⬇ Download MP3</a>
+        <a id="uttSrtLink" href="#" class="utt-secondary" download="voice.srt" style="display:none">⬇ Download subtitles (SRT)</a>
+      </div>
+      <p class="utt-count">The MP3 is created right here in your browser — nothing is uploaded to, or stored on, any server.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ==== UTT ENGINE START ==== */
+var UTT = (function () {
+  "use strict";
+
+  // ---------------------------------------------------------------
+  //  Edge TTS ("Microsoft Edge read aloud") spoken to directly from
+  //  the visitor's browser over a WebSocket — no server in between.
+  //  If the voices ever stop working for everyone, Microsoft has
+  //  most likely changed one of the two values below; check them
+  //  first. They live in ONE place on purpose.
+  // ---------------------------------------------------------------
+  var TRUSTED_CLIENT_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
+  var EDGE_VERSION = "1-143.0.3650.75"; // Sec-MS-GEC-Version (an Edge version string)
+  var WS_URL = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1";
+  // Seconds between the Windows file-time epoch (1601) and the Unix
+  // epoch (1970) — needed to express "now" in Windows file-time ticks.
+  var WIN_EPOCH_OFFSET_SECONDS = 11644473600;
+
+  var VOICES = {
+    uzma: { name: "ur-PK-UzmaNeural", locale: "ur-PK" },
+    asad: { name: "ur-PK-AsadNeural", locale: "ur-PK" },
+    aria: { name: "en-US-AriaNeural", locale: "en-US" },
+    guy:  { name: "en-US-GuyNeural",  locale: "en-US" }
+  };
+
+  var MAX_CHUNK = 1500;        // characters per voice request
+  var TRANSLATE_CHUNK = 450;   // characters per MyMemory request
+  var IDLE_TIMEOUT_MS = 30000; // give up if the service goes quiet this long
+
+  // ---- Sec-MS-GEC token -------------------------------------------
+  // Take the current time in Windows file-time ticks (100-ns units
+  // since 1601), rounded DOWN to a whole 300-second window, join the
+  // tick count with the trusted client token, SHA-256 it, and use
+  // the UPPERCASE hex as the Sec-MS-GEC value.
+  function gecTicks(dateMs) {
+    var unixSec = Math.floor(dateMs / 1000);
+    var winSec = unixSec + WIN_EPOCH_OFFSET_SECONDS;
+    var rounded = winSec - (winSec % 300);
+    return (BigInt(rounded) * BigInt(10000000)).toString();
+  }
+  function sha256HexUpper(str, subtle) {
+    var data = new TextEncoder().encode(str);
+    return subtle.digest("SHA-256", data).then(function (buf) {
+      var bytes = new Uint8Array(buf), hex = "";
+      for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+      return hex.toUpperCase();
+    });
+  }
+  function computeGec(dateMs, subtle) {
+    subtle = subtle || (typeof crypto !== "undefined" ? crypto.subtle : null);
+    if (!subtle) return Promise.reject(new Error("Secure hashing is not available in this browser."));
+    return sha256HexUpper(gecTicks(dateMs) + TRUSTED_CLIENT_TOKEN, subtle);
+  }
+
+  function requestId() {
+    var s = "", i;
+    try {
+      var b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      for (i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    } catch (e) {
+      for (i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+    }
+    return s;
+  }
+  function timestamp() { return new Date().toISOString(); }
+
+  // ---- SSML ---------------------------------------------------------
+  function escapeXml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+  function formatRate(rate) {
+    rate = parseInt(rate, 10) || 0;
+    return (rate >= 0 ? "+" : "") + rate + "%";
+  }
+  function buildSsml(text, voiceKey, rate) {
+    var v = VOICES[voiceKey] || VOICES.uzma;
+    return "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='" + v.locale + "'>" +
+      "<voice name='" + v.name + "'><prosody rate='" + formatRate(rate) + "'>" +
+      escapeXml(text) +
+      "</prosody></voice></speak>";
+  }
+  function buildConfigMessage(reqId) {
+    // The proven edge-tts protocol sends these two flags as the
+    // strings "false"/"true" inside the JSON body.
+    var body = JSON.stringify({
+      context: { synthesis: { audio: {
+        metadataoptions: { sentenceBoundaryEnabled: "false", wordBoundaryEnabled: "true" },
+        outputFormat: "audio-24khz-48kbitrate-mono-mp3"
+      } } }
+    });
+    return "X-Timestamp:" + timestamp() + "\r\n" +
+      "Content-Type:application/json; charset=utf-8\r\n" +
+      "Path:speech.config\r\n\r\n" + body;
+  }
+  function buildSsmlMessage(reqId, text, voiceKey, rate) {
+    return "X-RequestId:" + reqId + "\r\n" +
+      "Content-Type:application/ssml+xml\r\n" +
+      "X-Timestamp:" + timestamp() + "\r\n" +
+      "Path:ssml\r\n\r\n" + buildSsml(text, voiceKey, rate);
+  }
+
+  // ---- Sentence-safe chunking (same approach as the old server) -----
+  var SENT_SPLIT_RE = /[^۔؟?!.\n]+[۔؟?!.\n]*/g;
+  function splitSentences(text) {
+    var parts = String(text || "").match(SENT_SPLIT_RE) || [];
+    return parts.filter(function (p) { return !!p.trim(); });
+  }
+  function hardSplit(piece, maxChars) {
+    var out = [], rest = piece;
+    while (rest.length > maxChars) {
+      var cut = -1, seps = ["،", ",", "؛", ";", " "], i, idx;
+      for (i = 0; i < seps.length; i++) {
+        idx = rest.lastIndexOf(seps[i], maxChars);
+        if (idx > maxChars / 3) { cut = idx + 1; break; }
+      }
+      if (cut <= 0) cut = maxChars;
+      out.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    if (rest) out.push(rest);
+    return out;
+  }
+  function splitText(text, maxChars) {
+    text = String(text || "").trim();
+    if (!text) return [];
+    var chunks = [], current = "";
+    splitSentences(text).forEach(function (sentence) {
+      sentence = sentence.trim();
+      if (!sentence) return;
+      var pieces = sentence.length <= maxChars ? [sentence] : hardSplit(sentence, maxChars);
+      pieces.forEach(function (piece) {
+        piece = piece.trim();
+        if (!piece) return;
+        if (current && current.length + 1 + piece.length > maxChars) {
+          chunks.push(current);
+          current = piece;
+        } else if (current) {
+          current = current + " " + piece;
+        } else {
+          current = piece;
+        }
+      });
+    });
+    if (current) chunks.push(current);
+    return chunks;
+  }
+
+  // ---- WebSocket frame parsing --------------------------------------
+  function parseTextFrame(str) {
+    var idx = str.indexOf("\r\n\r\n");
+    var head = idx >= 0 ? str.slice(0, idx) : str;
+    var body = idx >= 0 ? str.slice(idx + 4) : "";
+    var headers = {};
+    head.split("\r\n").forEach(function (line) {
+      var c = line.indexOf(":");
+      if (c > 0) headers[line.slice(0, c).trim()] = line.slice(c + 1).trim();
+    });
+    return { headers: headers, body: body, path: headers["Path"] || "" };
+  }
+  function parseBinaryFrame(buf) {
+    var bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    if (bytes.length < 2) return new Uint8Array(0);
+    var headerLen = (bytes[0] << 8) | bytes[1]; // big-endian
+    var start = 2 + headerLen;
+    if (start > bytes.length) return new Uint8Array(0);
+    return bytes.slice(start);
+  }
+
+  // ---- One chunk of speech over the WebSocket ------------------------
+  // Resolves { audioParts: [Uint8Array], boundaries: [{text, offset, duration}] }
+  // with offset/duration in SECONDS. Rejects on any failure.
+  function synthesizeChunk(text, voiceKey, rate, deps) {
+    deps = deps || {};
+    var WS = deps.WebSocket || (typeof WebSocket !== "undefined" ? WebSocket : null);
+    var subtle = deps.subtle || (typeof crypto !== "undefined" ? crypto.subtle : null);
+    if (!WS) return Promise.reject(new Error("WebSocket is not available in this browser."));
+    return computeGec(Date.now(), subtle).then(function (gec) {
+      return new Promise(function (resolve, reject) {
+        var url = WS_URL +
+          "?TrustedClientToken=" + TRUSTED_CLIENT_TOKEN +
+          "&Sec-MS-GEC=" + gec +
+          "&Sec-MS-GEC-Version=" + EDGE_VERSION;
+        var ws = null, settled = false, timer = null;
+        var audioParts = [], boundaries = [];
+        function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+        function armTimer() {
+          stopTimer();
+          timer = setTimeout(function () {
+            fail(new Error("The voice service stopped answering."));
+          }, IDLE_TIMEOUT_MS);
+        }
+        function fail(err) {
+          if (settled) return;
+          settled = true;
+          stopTimer();
+          try { if (ws) ws.close(); } catch (e) {}
+          reject(err);
+        }
+        try {
+          ws = new WS(url);
+        } catch (e) {
+          reject(new Error("Could not open the voice connection."));
+          return;
+        }
+        ws.binaryType = "arraybuffer";
+        armTimer();
+        ws.onopen = function () {
+          var reqId = requestId();
+          try {
+            ws.send(buildConfigMessage(reqId));
+            ws.send(buildSsmlMessage(reqId, text, voiceKey, rate));
+          } catch (e) {
+            fail(new Error("Could not send the text to the voice service."));
+          }
+        };
+        ws.onmessage = function (ev) {
+          armTimer();
+          if (typeof ev.data === "string") {
+            var frame = parseTextFrame(ev.data);
+            if (frame.path === "audio.metadata") {
+              try {
+                var meta = JSON.parse(frame.body);
+                (meta.Metadata || []).forEach(function (m) {
+                  if (m.Type === "WordBoundary" && m.Data) {
+                    boundaries.push({
+                      text: (m.Data.text && m.Data.text.Text) || "",
+                      offset: (m.Data.Offset || 0) / 10000000,   // 100-ns ticks -> seconds
+                      duration: (m.Data.Duration || 0) / 10000000
+                    });
+                  }
+                });
+              } catch (e) { /* word boundaries are best-effort; never block the MP3 */ }
+            } else if (frame.path === "turn.end") {
+              if (settled) return;
+              settled = true;
+              stopTimer();
+              try { ws.close(); } catch (e) {}
+              resolve({ audioParts: audioParts, boundaries: boundaries });
+            }
+          } else {
+            var payload = parseBinaryFrame(ev.data);
+            if (payload.length) audioParts.push(payload);
+          }
+        };
+        ws.onerror = function () { fail(new Error("The voice connection failed.")); };
+        ws.onclose = function () { if (!settled) fail(new Error("The voice connection closed early.")); };
+      });
+    });
+  }
+
+  // ---- SRT subtitles from word boundaries ----------------------------
+  function srtTime(sec) {
+    if (!(sec > 0)) sec = 0;
+    var ms = Math.round(sec * 1000);
+    var h = Math.floor(ms / 3600000); ms -= h * 3600000;
+    var m = Math.floor(ms / 60000); ms -= m * 60000;
+    var s = Math.floor(ms / 1000); var rem = ms - s * 1000;
+    function p(n, len) { n = String(n); while (n.length < len) n = "0" + n; return n; }
+    return p(h, 2) + ":" + p(m, 2) + ":" + p(s, 2) + "," + p(rem, 3);
+  }
+  // chunkResults: [{ boundaries: [...], duration: seconds }] in order.
+  // Returns an SRT string, or "" when no word boundaries arrived.
+  function buildSrt(chunkResults) {
+    var lines = [], idx = 0, base = 0, any = false;
+    chunkResults.forEach(function (cr) {
+      var group = [], gStart = 0, gEnd = 0;
+      function flush() {
+        if (!group.length) return;
+        idx++;
+        lines.push(idx + "\r\n" + srtTime(base + gStart) + " --> " + srtTime(base + gEnd) + "\r\n" + group.join(" ") + "\r\n");
+        group = [];
+      }
+      (cr.boundaries || []).forEach(function (w) {
+        if (!group.length) gStart = w.offset;
+        group.push(w.text);
+        gEnd = w.offset + w.duration;
+        any = true;
+        if (group.length >= 10 || (gEnd - gStart) >= 4) flush();
+      });
+      flush();
+      base += cr.duration || 0;
+    });
+    return any ? lines.join("\r\n") : "";
+  }
+
+  // ---- Whole text: chunk, generate in order, join --------------------
+  // Resolves { blob: MP3 Blob, srt: string ("" if unavailable), chunks: n }.
+  function synthesizeAll(text, voiceKey, rate, deps, onProgress) {
+    var chunks = splitText(text, MAX_CHUNK);
+    if (!chunks.length) return Promise.reject(new Error("Please paste or type some text first."));
+    var parts = [], results = [], chain = Promise.resolve();
+    chunks.forEach(function (chunk, i) {
+      chain = chain.then(function () {
+        if (onProgress) onProgress(i + 1, chunks.length);
+        return synthesizeChunk(chunk, voiceKey, rate, deps).then(function (res) {
+          if (!res.audioParts.length) throw new Error("The voice service returned no audio.");
+          res.audioParts.forEach(function (p) { parts.push(p); });
+          var dur = 0;
+          res.boundaries.forEach(function (b) { dur = Math.max(dur, b.offset + b.duration); });
+          if (!dur) { // no boundaries: estimate from MP3 size at 48 kbit/s
+            var bytes = 0;
+            res.audioParts.forEach(function (p) { bytes += p.length; });
+            dur = bytes * 8 / 48000;
+          }
+          results.push({ boundaries: res.boundaries, duration: dur });
+        });
+      });
+    });
+    return chain.then(function () {
+      var srt = "";
+      try { srt = buildSrt(results); } catch (e) { srt = ""; } // SRT must never block the MP3
+      return { blob: new Blob(parts, { type: "audio/mpeg" }), srt: srt, chunks: chunks.length };
+    });
+  }
+
+  // ---- MyMemory translation, called directly from the browser --------
+  // When its free quota is used up, MyMemory still answers — with a
+  // warning sentence in place of the translation. Those warnings must
+  // never be shown as a "translation", so they are treated as errors,
+  // exactly like the old server did.
+  var MYMEMORY_BAD_PREFIXES = [
+    "MYMEMORY WARNING", "QUERY LENGTH LIMIT", "INVALID EMAIL",
+    "INVALID TARGET", "INVALID SOURCE", "NO QUERY SPECIFIED",
+    "NO QUERY", "INVALID"
+  ];
+  function parseMyMemory(data) {
+    var out = ((data && data.responseData && data.responseData.translatedText) || "").trim();
+    var status = data ? String(data.responseStatus) : "";
+    var bad = !out || status !== "200";
+    if (!bad) {
+      var upper = out.toUpperCase();
+      for (var i = 0; i < MYMEMORY_BAD_PREFIXES.length; i++) {
+        if (upper.indexOf(MYMEMORY_BAD_PREFIXES[i]) === 0) { bad = true; break; }
+      }
+    }
+    if (bad) {
+      throw new Error("The free translation service could not translate this (status " +
+        (status || "?") + ") — its daily free quota may be used up. Please try again later.");
+    }
+    return out;
+  }
+  function translateChunk(chunk, fetchFn) {
+    var url = "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(chunk) + "&langpair=en|ur";
+    return fetchFn(url).then(function (r) {
+      if (!r.ok) throw new Error("The translation service answered with an error (HTTP " + r.status + ").");
+      return r.json();
+    }).then(parseMyMemory);
+  }
+  function translateAll(text, fetchFn) {
+    fetchFn = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!fetchFn) return Promise.reject(new Error("Translation is not available in this browser."));
+    var chunks = splitText(text, TRANSLATE_CHUNK);
+    if (!chunks.length) return Promise.reject(new Error("Please type or paste some English text first."));
+    var out = [], chain = Promise.resolve();
+    chunks.forEach(function (chunk) {
+      chain = chain.then(function () {
+        return translateChunk(chunk, fetchFn).then(function (t) { out.push(t); });
+      });
+    });
+    return chain.then(function () { return out.join(" "); });
+  }
+
+  return {
+    VOICES: VOICES,
+    TRUSTED_CLIENT_TOKEN: TRUSTED_CLIENT_TOKEN,
+    EDGE_VERSION: EDGE_VERSION,
+    WS_URL: WS_URL,
+    MAX_CHUNK: MAX_CHUNK,
+    TRANSLATE_CHUNK: TRANSLATE_CHUNK,
+    gecTicks: gecTicks,
+    computeGec: computeGec,
+    escapeXml: escapeXml,
+    formatRate: formatRate,
+    buildSsml: buildSsml,
+    buildConfigMessage: buildConfigMessage,
+    buildSsmlMessage: buildSsmlMessage,
+    splitSentences: splitSentences,
+    splitText: splitText,
+    parseTextFrame: parseTextFrame,
+    parseBinaryFrame: parseBinaryFrame,
+    synthesizeChunk: synthesizeChunk,
+    synthesizeAll: synthesizeAll,
+    buildSrt: buildSrt,
+    srtTime: srtTime,
+    parseMyMemory: parseMyMemory,
+    translateChunk: translateChunk,
+    translateAll: translateAll
+  };
+})();
+/* ==== UTT ENGINE END ==== */
+
+(function(){
+  var root = document.getElementById("uttRoot");
+  function el(id){ return document.getElementById(id); }
+  var statusEl = el("uttStatus");
+  var genBtn = el("uttGenerateBtn");
+  var resultEl = el("uttResult");
+  var player = el("uttPlayer");
+  var mp3Link = el("uttMp3Link");
+  var srtLink = el("uttSrtLink");
+  var rateEl = el("uttRate");
+  var rateLabel = el("uttRateLabel");
+  var trStatusEl = el("uttTranslateStatus");
+
+  var mode = "urdu";               // "urdu" | "english" | "translate"
+  var voiceByMode = { urdu: "uzma", english: "aria", translate: "uzma" };
+
+  var SAMPLE_URDU = "السلام علیکم! یہ ایک نمونہ تحریر ہے۔ اس اوزار کی مدد سے آپ کوئی بھی اردو تحریر قدرتی آواز میں سن سکتے ہیں اور اسے ایم پی تھری فائل کی صورت میں محفوظ بھی کر سکتے ہیں۔ یہ سہولت بالکل مفت ہے اور اس کے لیے کسی اکاؤنٹ کی ضرورت نہیں۔";
+  var SAMPLE_ENGLISH = "Hello and welcome! This is a sample text. With this tool you can turn any English writing into a natural voice, listen to it, and save it as an MP3 file. It is completely free, and you do not need an account.";
+  var SAMPLE_TRANSLATE = "Education is the most powerful tool for changing lives. When students learn new skills, they can earn a better living, support their families, and serve their communities. This short paragraph will be translated into Urdu, and then you can hear it in an Urdu voice.";
+
+  function bindCount(textId, countId){
+    var t = el(textId), c = el(countId);
+    function upd(){ c.textContent = t.value.length; }
+    t.addEventListener("input", upd); upd();
+    return t;
+  }
+  var textUrdu = bindCount("uttTextUrdu", "uttCountUrdu");
+  var textEnglish = bindCount("uttTextEnglish", "uttCountEnglish");
+  var textEnSource = bindCount("uttTextEnSource", "uttCountEnSource");
+  var textTranslated = bindCount("uttTextTranslated", "uttCountTranslated");
+
+  function setStatus(msg, cls){
+    statusEl.textContent = msg;
+    statusEl.className = "utt-status" + (cls ? " " + cls : "");
+  }
+  function setTrStatus(msg, cls){
+    trStatusEl.textContent = msg;
+    trStatusEl.className = "utt-status" + (cls ? " " + cls : "");
+  }
+
+  // ---- Mode switching
+  var modeTabs = { urdu: "uttModeUrdu", english: "uttModeEnglish", translate: "uttModeTranslate" };
+  var panels = { urdu: "uttPanelUrdu", english: "uttPanelEnglish", translate: "uttPanelTranslate" };
+  function setMode(m){
+    mode = m;
+    for (var k in modeTabs) {
+      var tab = el(modeTabs[k]);
+      var on = (k === m);
+      tab.classList.toggle("utt-selected", on);
+      tab.setAttribute("aria-selected", on);
+      el(panels[k]).classList.toggle("utt-hidden", !on);
+    }
+    resultEl.style.display = "none";
+    setStatus("");
+    applyVoiceSelection(voiceByMode[m]);
+  }
+  el("uttModeUrdu").addEventListener("click", function(){ setMode("urdu"); });
+  el("uttModeEnglish").addEventListener("click", function(){ setMode("english"); });
+  el("uttModeTranslate").addEventListener("click", function(){ setMode("translate"); });
+
+  // Preselect a mode if the Blogger page address carries ?mode=english etc.
+  try {
+    var qMode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+    if (qMode === "english" || qMode === "translate" || qMode === "urdu") setMode(qMode);
+  } catch(e){}
+
+  // ---- Voice picking (Urdu voice cards exist in two panels; sync them)
+  function applyVoiceSelection(v){
+    root.querySelectorAll(".utt-voice").forEach(function(card){
+      var on = card.getAttribute("data-utt-voice") === v;
+      card.classList.toggle("utt-selected", on);
+      card.setAttribute("aria-pressed", on);
+    });
+  }
+  function pickVoice(v){
+    voiceByMode[mode] = v;
+    applyVoiceSelection(v);
+  }
+  root.querySelectorAll(".utt-voice").forEach(function(card){
+    card.addEventListener("click", function(){ pickVoice(card.getAttribute("data-utt-voice")); });
+  });
+
+  function rateText(v){ return v == 0 ? "Normal" : (v > 0 ? "+"+v+"% faster" : v+"% slower"); }
+  rateEl.addEventListener("input", function(){ rateLabel.textContent = rateText(rateEl.value); });
+
+  // ---- Samples / clear
+  el("uttSampleUrduBtn").addEventListener("click", function(){
+    textUrdu.value = SAMPLE_URDU; textUrdu.dispatchEvent(new Event("input")); textUrdu.focus();
+  });
+  el("uttClearUrduBtn").addEventListener("click", function(){
+    textUrdu.value = ""; textUrdu.dispatchEvent(new Event("input")); setStatus(""); resultEl.style.display = "none";
+  });
+  el("uttSampleEnglishBtn").addEventListener("click", function(){
+    textEnglish.value = SAMPLE_ENGLISH; textEnglish.dispatchEvent(new Event("input")); textEnglish.focus();
+  });
+  el("uttClearEnglishBtn").addEventListener("click", function(){
+    textEnglish.value = ""; textEnglish.dispatchEvent(new Event("input")); setStatus(""); resultEl.style.display = "none";
+  });
+  el("uttSampleTranslateBtn").addEventListener("click", function(){
+    textEnSource.value = SAMPLE_TRANSLATE; textEnSource.dispatchEvent(new Event("input")); textEnSource.focus();
+  });
+  el("uttClearTranslateBtn").addEventListener("click", function(){
+    textEnSource.value = ""; textEnSource.dispatchEvent(new Event("input"));
+    textTranslated.value = ""; textTranslated.dispatchEvent(new Event("input"));
+    setTrStatus(""); setStatus(""); resultEl.style.display = "none";
+  });
+
+  // ---- Active text for Generate + Preview
+  function activeText(){
+    if (mode === "english") return textEnglish.value.trim();
+    if (mode === "translate") return textTranslated.value.trim();
+    return textUrdu.value.trim();
+  }
+  function emptyMessage(){
+    if (mode === "english") return "Please paste or type some English text first.";
+    if (mode === "translate") return "There is no Urdu translation to speak yet — type English above and press Translate to Urdu first (or type Urdu directly in the translation box).";
+    return "Please paste or type some Urdu text first.";
+  }
+
+  // ---- Browser built-in voice (Preview button + automatic fallback) --
+  // Picks the best device voice for the current mode's language and,
+  // for names we know (Uzma/Asad/Aria/Guy), prefers a voice whose name
+  // matches. Long text is queued in pieces so browsers don't cut off.
+  function speakWithBrowserVoice(text){
+    if (!("speechSynthesis" in window)) return false;
+    window.speechSynthesis.cancel();
+    var isEnglish = (mode === "english");
+    var voices = window.speechSynthesis.getVoices();
+    var langPrefix = isEnglish ? "en" : "ur";
+    var matching = voices.filter(function(v){ return (v.lang || "").toLowerCase().indexOf(langPrefix) === 0; });
+    var voice = voiceByMode[mode];
+    var pick = null;
+    if (matching.length) {
+      var hint = {uzma: "uzma", asad: "asad", aria: "aria", guy: "guy"}[voice] || "";
+      pick = matching.filter(function(v){ return hint && (v.name || "").toLowerCase().indexOf(hint) >= 0; })[0] || matching[0];
+    }
+    var r = 1 + (parseInt(rateEl.value, 10) / 100);
+    r = Math.min(1.5, Math.max(0.6, r));
+    UTT.splitText(text, 800).forEach(function(piece){
+      var u = new SpeechSynthesisUtterance(piece);
+      if (pick) { u.voice = pick; u.lang = pick.lang; }
+      else { u.lang = isEnglish ? "en-US" : "ur-PK"; }
+      u.rate = r;
+      window.speechSynthesis.speak(u);
+    });
+    return true;
+  }
+  // Warm up the voice list (some browsers fill it in asynchronously).
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+    }
+  }
+
+  el("uttPreviewBtn").addEventListener("click", function(){
+    var text = activeText();
+    if (!text) { setStatus(emptyMessage(), "utt-error"); return; }
+    if (!("speechSynthesis" in window)) {
+      setStatus("Sorry — this browser does not have a built-in voice for preview.", "utt-error"); return;
+    }
+    var isEnglish = (mode === "english");
+    var hasLangVoice = window.speechSynthesis.getVoices().some(function(v){
+      return (v.lang || "").toLowerCase().indexOf(isEnglish ? "en" : "ur") === 0;
+    });
+    speakWithBrowserVoice(text);
+    if (hasLangVoice) {
+      setStatus("Preview playing with your browser's voice…", "utt-ok");
+    } else {
+      setStatus("No " + (isEnglish ? "English" : "Urdu") + " voice was found on this device — preview may sound wrong. The Generate button uses the proper voices.", "utt-error");
+    }
+  });
+
+  // ---- Translate (MyMemory, called directly from the browser) -------
+  var translateBtn = el("uttTranslateBtn");
+  translateBtn.addEventListener("click", function(){
+    var text = textEnSource.value.trim();
+    if (!text) { setTrStatus("Please type or paste some English text first.", "utt-error"); return; }
+    translateBtn.disabled = true;
+    translateBtn.textContent = "⏳ Translating…";
+    setTrStatus("Translating…");
+    UTT.translateAll(text).then(function(translated){
+      textTranslated.value = translated || "";
+      textTranslated.dispatchEvent(new Event("input"));
+      setTrStatus("Done — read the Urdu below, edit anything you like, then choose a voice and press Generate.", "utt-ok");
+    }).catch(function(err){
+      setTrStatus(err.message, "utt-error");
+    }).finally(function(){
+      translateBtn.disabled = false;
+      translateBtn.textContent = "🔁 Translate to Urdu";
+    });
+  });
+
+  // ---- Generate (voices made in the browser; honest fallback) --------
+  var currentUrls = [];
+  function clearResultUrls(){
+    currentUrls.forEach(function(u){ try { URL.revokeObjectURL(u); } catch(e){} });
+    currentUrls = [];
+  }
+  genBtn.addEventListener("click", function(){
+    var text = activeText();
+    if (!text) { setStatus(emptyMessage(), "utt-error"); return; }
+    var voice = voiceByMode[mode];
+    genBtn.disabled = true;
+    genBtn.textContent = "⏳ Generating… long text can take a minute";
+    setStatus("Making your voice right here in your browser…");
+    resultEl.style.display = "none";
+    clearResultUrls();
+    UTT.synthesizeAll(text, voice, parseInt(rateEl.value, 10), null, function(i, n){
+      if (n > 1) setStatus("Making your voice… part " + i + " of " + n);
+    }).then(function(res){
+      var base = (mode === "english") ? "english-voice" : "urdu-voice";
+      var mp3Url = URL.createObjectURL(res.blob);
+      currentUrls.push(mp3Url);
+      player.src = mp3Url;
+      mp3Link.href = mp3Url;
+      mp3Link.setAttribute("download", base + ".mp3");
+      if (res.srt) {
+        var srtUrl = URL.createObjectURL(new Blob([res.srt], { type: "text/plain;charset=utf-8" }));
+        currentUrls.push(srtUrl);
+        srtLink.href = srtUrl;
+        srtLink.setAttribute("download", base + ".srt");
+        srtLink.style.display = "";
+      } else { srtLink.style.display = "none"; }
+      resultEl.style.display = "block";
+      setStatus("Done — your voice is ready. Press play or download the MP3.", "utt-ok");
+    }).catch(function(err){
+      // Automatic, honest fallback: play with the device's own voice
+      // and say clearly that no MP3 download is available this way.
+      resultEl.style.display = "none";
+      if (speakWithBrowserVoice(text)) {
+        setStatus("The online voice could not be reached (" + err.message + ") — playing your text with this device's built-in voice instead. MP3 download isn't available in this fallback.", "utt-error");
+      } else {
+        setStatus("The online voice could not be reached (" + err.message + "), and this browser has no built-in voice either. Please check your internet connection and try again.", "utt-error");
+      }
+    }).finally(function(){
+      genBtn.disabled = false;
+      genBtn.textContent = "🔊 Generate Voice & MP3";
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
