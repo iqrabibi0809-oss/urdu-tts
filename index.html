@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urdu &amp; English Text to Speech — Free Voice Generator, MP3 + English to Urdu Translator</title>
+<meta name="description" content="Convert Urdu and English text into natural speech and download the MP3 — Pakistani Urdu voices (Uzma, Asad) and American English voices (Aria, Guy). Plus a free English to Urdu translator that reads the translation aloud. Free, no login.">
+<style>
+  :root{--green:#0b6e4f;--green-dark:#084c37;--bg:#f4f7f5;--card:#fff;--ink:#1c2420;--muted:#5b6b62;--line:#dbe5de;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;padding:28px 16px 22px;text-align:center}
+  header h1{margin:0 0 6px;font-size:clamp(24px,5vw,36px)}
+  header p{margin:0;opacity:.92;font-size:clamp(14px,3vw,17px)}
+  .urdu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  textarea{width:100%;min-height:170px;padding:14px;font-size:19px;line-height:2;border:1.5px solid var(--line);border-radius:10px;resize:vertical;background:#fcfefd}
+  textarea.ltr{font-size:17px;line-height:1.6}
+  textarea:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .count{color:var(--muted);font-size:14px}
+  .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
+  .mode{border:2px solid var(--line);border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;background:#fcfefd;font-weight:700;font-size:15.5px}
+  .mode .sub{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+  .mode.selected{border-color:var(--green);background:#eaf5ef}
+  .voices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .voice{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;text-align:center;background:#fcfefd}
+  .voice.selected{border-color:var(--green);background:#eaf5ef}
+  .voice .name{font-weight:700;font-size:18px}
+  .voice .sub{color:var(--muted);font-size:14px}
+  input[type=range]{width:100%}
+  button{border:0;border-radius:10px;padding:13px 20px;font-size:16px;font-weight:600;cursor:pointer}
+  .primary{background:var(--green);color:#fff;width:100%;font-size:18px;padding:15px}
+  .primary:disabled{background:#9db8ad;cursor:wait}
+  .translate-btn{background:#34584a;color:#fff;width:100%;font-size:17px;padding:13px}
+  .translate-btn:disabled{background:#9db8ad;cursor:wait}
+  .ghost{background:#eef3f0;color:var(--ink);border:1px solid var(--line)}
+  .small{font-size:14px;padding:9px 14px}
+  .status{min-height:24px;margin-top:10px;font-size:15px}
+  .status.error{color:#b3261e}
+  .status.ok{color:var(--green-dark)}
+  .result{display:none;margin-top:14px}
+  audio{width:100%;margin:8px 0}
+  .downloads{display:flex;flex-wrap:wrap;gap:10px}
+  .downloads a{background:var(--green);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:600}
+  .downloads a.secondary{background:#34584a}
+  .ad-slot{display:none;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center;padding:14px;margin:16px 0;font-size:13px}
+  h2{font-size:21px;margin:4px 0 10px}
+  h3{font-size:17px;margin:16px 0 6px}
+  p,li{font-size:15.5px}
+  footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 16px 30px;text-align:center;color:var(--muted);font-size:14px}
+  footer nav a{color:var(--green-dark);margin:0 10px;text-decoration:none;font-weight:600}
+  .note{background:#fff8e6;border:1px solid #eed9a0;border-radius:10px;padding:10px 14px;font-size:14px}
+  .hidden{display:none}
+  @media (max-width:560px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Urdu &amp; English Text to Speech</h1>
+  <p>Turn Urdu or English text into a natural voice — free, no login, download the MP3.<br>
+  <span class="urdu" dir="rtl">اردو اور انگریزی تحریر کو آواز میں بدلیں — مفت، بغیر اکاؤنٹ کے</span></p>
+</header>
+
+<main>
+  <div class="ad-slot" data-ad-slot="top">Advertisement</div>
+
+  <section class="card" aria-label="Text to speech tool">
+    <div class="modes" role="tablist" aria-label="Choose a mode">
+      <div class="mode selected" id="modeUrdu" role="tab" tabindex="0" aria-selected="true">🟢 Urdu Voice<span class="sub">Urdu text → Urdu speech</span></div>
+      <div class="mode" id="modeEnglish" role="tab" tabindex="0" aria-selected="false">🔵 English Voice<span class="sub">English text → English speech</span></div>
+      <div class="mode" id="modeTranslate" role="tab" tabindex="0" aria-selected="false">🔁 English → Urdu<span class="sub">Translate, then Urdu speech</span></div>
+    </div>
+
+    <!-- URDU MODE -->
+    <div id="panelUrdu">
+      <label for="textUrdu"><strong>Your Urdu text</strong></label>
+      <textarea id="textUrdu" dir="rtl" class="urdu" placeholder="اپنا اردو متن یہاں لکھیں یا پیسٹ کریں…" maxlength="10000"></textarea>
+      <div class="row">
+        <span class="count"><span id="countUrdu">0</span> / 10,000 characters</span>
+        <span>
+          <button class="ghost small" id="sampleUrduBtn" type="button">Try sample text</button>
+          <button class="ghost small" id="clearUrduBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <h3>Choose a voice</h3>
+      <div class="voices">
+        <div class="voice selected" data-voice="uzma" role="button" tabindex="0" aria-pressed="true">
+          <div class="name">Uzma — <span class="urdu">عظمیٰ</span></div>
+          <div class="sub">Female · Pakistan Urdu</div>
+        </div>
+        <div class="voice" data-voice="asad" role="button" tabindex="0" aria-pressed="false">
+          <div class="name">Asad — <span class="urdu">اسد</span></div>
+          <div class="sub">Male · Pakistan Urdu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGLISH MODE -->
+    <div id="panelEnglish" class="hidden">
+      <label for="textEnglish"><strong>Your English text</strong></label>
+      <textarea id="textEnglish" dir="ltr" class="ltr" placeholder="Type or paste your English text here…" maxlength="10000"></textarea>
+      <div class="row">
+        <span class="count"><span id="countEnglish">0</span> / 10,000 characters</span>
+        <span>
+          <button class="ghost small" id="sampleEnglishBtn" type="button">Try sample text</button>
+          <button class="ghost small" id="clearEnglishBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <h3>Choose a voice</h3>
+      <div class="voices">
+        <div class="voice selected" data-voice="aria" role="button" tabindex="0" aria-pressed="true">
+          <div class="name">Aria</div>
+          <div class="sub">Female · American English</div>
+        </div>
+        <div class="voice" data-voice="guy" role="button" tabindex="0" aria-pressed="false">
+          <div class="name">Guy</div>
+          <div class="sub">Male · American English</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSLATE MODE -->
+    <div id="panelTranslate" class="hidden">
+      <label for="textEnSource"><strong>Your English text</strong></label>
+      <textarea id="textEnSource" dir="ltr" class="ltr" placeholder="Type or paste English text to translate into Urdu…" maxlength="5000"></textarea>
+      <div class="row">
+        <span class="count"><span id="countEnSource">0</span> / 5,000 characters</span>
+        <span>
+          <button class="ghost small" id="sampleTranslateBtn" type="button">Try sample text</button>
+          <button class="ghost small" id="clearTranslateBtn" type="button">Clear</button>
+        </span>
+      </div>
+      <div style="margin:12px 0">
+        <button class="translate-btn" id="translateBtn" type="button">🔁 Translate to Urdu</button>
+        <div class="status" id="translateStatus" role="status"></div>
+      </div>
+      <label for="textTranslated"><strong>Urdu translation</strong> <span class="count">(you can edit it before generating the voice)</span></label>
+      <textarea id="textTranslated" dir="rtl" class="urdu" placeholder="ترجمہ یہاں ظاہر ہوگا…" maxlength="10000"></textarea>
+      <div class="row">
+        <span class="count"><span id="countTranslated">0</span> / 10,000 characters</span>
+      </div>
+      <h3>Choose a voice for the translation</h3>
+      <div class="voices">
+        <div class="voice selected" data-voice="uzma" role="button" tabindex="0" aria-pressed="true">
+          <div class="name">Uzma — <span class="urdu">عظمیٰ</span></div>
+          <div class="sub">Female · Pakistan Urdu</div>
+        </div>
+        <div class="voice" data-voice="asad" role="button" tabindex="0" aria-pressed="false">
+          <div class="name">Asad — <span class="urdu">اسد</span></div>
+          <div class="sub">Male · Pakistan Urdu</div>
+        </div>
+      </div>
+    </div>
+
+    <label for="rate"><strong>Speed:</strong> <span id="rateLabel">Normal</span></label>
+    <input type="range" id="rate" min="-20" max="50" step="5" value="0">
+
+    <button class="primary" id="generateBtn" type="button">🔊 Generate Voice &amp; MP3</button>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="previewBtn" type="button">▶ Preview with browser voice</button>
+      <span class="count">Preview uses your own device's voice — handy if the server voice is busy.</span>
+    </div>
+    <div class="status" id="status" role="status"></div>
+
+    <div class="result" id="result">
+      <audio id="player" controls></audio>
+      <div class="downloads">
+        <a id="mp3Link" href="#" download="voice.mp3">⬇ Download MP3</a>
+        <a id="srtLink" href="#" class="secondary" download="voice.srt" style="display:none">⬇ Download subtitles (SRT)</a>
+      </div>
+      <p class="count">Files are kept for about 10 minutes — download them now if you want to keep them.</p>
+    </div>
+  </section>
+
+  <div class="ad-slot" data-ad-slot="middle">Advertisement</div>
+
+  <section class="card">
+    <h2>How to use it</h2>
+    <h3>Urdu Voice</h3>
+    <ol>
+      <li>Paste or type your Urdu text. Text in Urdu script works best. Up to 10,000 characters at a time — long scripts are split and joined automatically into one MP3.</li>
+      <li>Pick <strong>Uzma</strong> (female) or <strong>Asad</strong> (male), adjust the speed if you like, and press <strong>Generate Voice &amp; MP3</strong>.</li>
+      <li>Listen, then download the MP3 (and the subtitle file, if offered, for captions in your video editor).</li>
+    </ol>
+    <h3>English Voice</h3>
+    <ol>
+      <li>Switch to the <strong>English Voice</strong> tab and paste your English text — again up to 10,000 characters.</li>
+      <li>Pick <strong>Aria</strong> (female) or <strong>Guy</strong> (male), set the speed, and generate. You get the same one-file MP3 and optional subtitles.</li>
+    </ol>
+    <h3>English → Urdu (translate, then speak)</h3>
+    <ol>
+      <li>Switch to the <strong>English → Urdu</strong> tab and type or paste English text (up to 5,000 characters).</li>
+      <li>Press <strong>Translate to Urdu</strong>. The Urdu translation appears in the second box.</li>
+      <li>Read it through and fix anything you like — the box is fully editable.</li>
+      <li>Pick Uzma or Asad and press <strong>Generate Voice &amp; MP3</strong> to hear and download the translation as an Urdu voiceover.</li>
+    </ol>
+    <div class="note">Honest note about translation: the translator uses a free machine-translation service. Machine translation is usually good for everyday text, but it can miss idioms, names and delicate wording. Always read the translation and correct it before using it in a published video, a document or anything professional — that is exactly why the translation box stays editable.</div>
+    <div class="note" style="margin-top:10px">Tip: if generating fails because the voice service is busy or unreachable, the <strong>Preview</strong> button still reads your text aloud using the voice built into your own phone or computer, in the language of the mode you are in (where your device has such a voice). Preview cannot save an MP3 — it is a listening fallback.</div>
+
+    <h2>What people use these voiceovers for</h2>
+    <ul>
+      <li><strong>YouTube and TikTok videos</strong> — narration for stories, Islamic reminders, history, news summaries and explainers, in Urdu or English, without recording your own voice.</li>
+      <li><strong>English content for a wider audience</strong> — turn the same script into an English voiceover for international viewers.</li>
+      <li><strong>Turning English material into Urdu</strong> — translate an English article, lesson or script, tidy it up, and publish it as an Urdu voiceover.</li>
+      <li><strong>Lessons and study</strong> — written notes, poems and textbook passages as listenable audio in either language.</li>
+      <li><strong>Stories and audiobooks</strong> — Urdu and English stories, novels and children's tales.</li>
+      <li><strong>Announcements</strong> — clear spoken messages for schools, shops, mosques and community groups.</li>
+      <li><strong>Accessibility</strong> — written text read aloud for anyone who finds reading difficult.</li>
+    </ul>
+
+    <h2>Questions people ask</h2>
+    <h3>Is it really free?</h3>
+    <p>Yes. There is no account, no login and no payment for the voices or the translator. The site is supported by advertising, which is why you may see ad spaces on the page.</p>
+    <h3>Which voices are these?</h3>
+    <p>Uzma and Asad are Microsoft's neural voices for Urdu (Pakistan); Aria and Guy are Microsoft's neural voices for American English. The Urdu voices read standard Urdu script best — very informal Roman Urdu (Urdu written in English letters) may not be pronounced correctly, so paste text in Urdu script where you can.</p>
+    <h3>How accurate is the English to Urdu translation?</h3>
+    <p>It is machine translation from a free online service — fast and generally reliable for plain, everyday English, but not a human translator. Check names, numbers and important sentences yourself, and edit the result in the box provided before generating the voice or using it professionally.</p>
+    <h3>Can I use the audio in my own videos?</h3>
+    <p>Many people use generated voiceovers in their own videos and lessons. You are responsible for the text you convert and for making sure your use follows the rules of the platform you publish on and any rights that apply to the original text. If the words belong to someone else (a book, lyrics, an article), get their permission first.</p>
+    <h3>Is my text stored?</h3>
+    <p>Your text is sent to the voice service only to create the audio, and to the translation service only when you press Translate. Generated files are deleted from the server automatically after about 10 minutes. See our <a href="/privacy.html">Privacy Policy</a> for details.</p>
+    <h3>Why did generation or translation fail once?</h3>
+    <p>Both the voices and the translator come from online services. If one is busy, rate-limited or your connection drops, it can fail — wait a moment and try again, or use the Preview button in the meantime.</p>
+  </section>
+
+  <div class="ad-slot" data-ad-slot="bottom">Advertisement</div>
+</main>
+
+<footer>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/english-text-to-speech.html">English Text to Speech</a>
+    <a href="/english-to-urdu-translator.html">English to Urdu Translator</a>
+    <a href="/about.html">About</a>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <p>Free Urdu &amp; English Text to Speech — made for creators, students and teachers.</p>
+</footer>
+
+<script src="/ads-config.js"></script>
+<script>
+(function(){
+  // ---- Ad slots: stay hidden until ADS_CONFIG.enabled is true AND a
+  // slot ID exists. Nothing is faked before ad approval.
+  try {
+    var cfg = window.ADS_CONFIG || {};
+    if (cfg.enabled) {
+      document.querySelectorAll(".ad-slot").forEach(function(el){
+        var id = (cfg.slots || {})[el.getAttribute("data-ad-slot")];
+        if (id) { el.style.display = "block"; el.setAttribute("data-ad-id", id); }
+      });
+    }
+  } catch(e){}
+
+  var statusEl = document.getElementById("status");
+  var genBtn = document.getElementById("generateBtn");
+  var resultEl = document.getElementById("result");
+  var player = document.getElementById("player");
+  var mp3Link = document.getElementById("mp3Link");
+  var srtLink = document.getElementById("srtLink");
+  var rateEl = document.getElementById("rate");
+  var rateLabel = document.getElementById("rateLabel");
+
+  var mode = "urdu";               // "urdu" | "english" | "translate"
+  var voiceByMode = { urdu: "uzma", english: "aria", translate: "uzma" };
+
+  var SAMPLE_URDU = "السلام علیکم! یہ ایک نمونہ تحریر ہے۔ اس اوزار کی مدد سے آپ کوئی بھی اردو تحریر قدرتی آواز میں سن سکتے ہیں اور اسے ایم پی تھری فائل کی صورت میں محفوظ بھی کر سکتے ہیں۔ یہ سہولت بالکل مفت ہے اور اس کے لیے کسی اکاؤنٹ کی ضرورت نہیں۔";
+  var SAMPLE_ENGLISH = "Hello and welcome! This is a sample text. With this tool you can turn any English writing into a natural voice, listen to it, and save it as an MP3 file. It is completely free, and you do not need an account.";
+  var SAMPLE_TRANSLATE = "Education is the most powerful tool for changing lives. When students learn new skills, they can earn a better living, support their families, and serve their communities. This short paragraph will be translated into Urdu, and then you can hear it in an Urdu voice.";
+
+  function bindCount(textId, countId){
+    var t = document.getElementById(textId), c = document.getElementById(countId);
+    function upd(){ c.textContent = t.value.length; }
+    t.addEventListener("input", upd); upd();
+    return t;
+  }
+  var textUrdu = bindCount("textUrdu", "countUrdu");
+  var textEnglish = bindCount("textEnglish", "countEnglish");
+  var textEnSource = bindCount("textEnSource", "countEnSource");
+  var textTranslated = bindCount("textTranslated", "countTranslated");
+
+  function setStatus(msg, cls){
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (cls ? " " + cls : "");
+  }
+  var trStatusEl = document.getElementById("translateStatus");
+  function setTrStatus(msg, cls){
+    trStatusEl.textContent = msg;
+    trStatusEl.className = "status" + (cls ? " " + cls : "");
+  }
+
+  // ---- Mode switching
+  var modeTabs = { urdu: "modeUrdu", english: "modeEnglish", translate: "modeTranslate" };
+  var panels = { urdu: "panelUrdu", english: "panelEnglish", translate: "panelTranslate" };
+  function setMode(m){
+    mode = m;
+    for (var k in modeTabs) {
+      var tab = document.getElementById(modeTabs[k]);
+      var on = (k === m);
+      tab.classList.toggle("selected", on);
+      tab.setAttribute("aria-selected", on);
+      document.getElementById(panels[k]).classList.toggle("hidden", !on);
+    }
+    resultEl.style.display = "none";
+    setStatus("");
+    applyVoiceSelection(voiceByMode[m]);
+  }
+  document.getElementById("modeUrdu").addEventListener("click", function(){ setMode("urdu"); });
+  document.getElementById("modeEnglish").addEventListener("click", function(){ setMode("english"); });
+  document.getElementById("modeTranslate").addEventListener("click", function(){ setMode("translate"); });
+
+  // Preselect a mode from the landing pages: ?mode=english / ?mode=translate
+  var qMode = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+  if (qMode === "english" || qMode === "translate" || qMode === "urdu") setMode(qMode);
+
+  // ---- Voice picking (cards exist in more than one panel for Urdu voices;
+  // picking in one panel syncs the same voice everywhere).
+  function applyVoiceSelection(v){
+    document.querySelectorAll(".voice").forEach(function(el){
+      var on = el.getAttribute("data-voice") === v;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-pressed", on);
+    });
+  }
+  function pickVoice(v){
+    voiceByMode[mode] = v;
+    applyVoiceSelection(v);
+  }
+  document.querySelectorAll(".voice").forEach(function(el){
+    el.addEventListener("click", function(){ pickVoice(el.getAttribute("data-voice")); });
+  });
+
+  function rateText(v){ return v == 0 ? "Normal" : (v > 0 ? "+"+v+"% faster" : v+"% slower"); }
+  rateEl.addEventListener("input", function(){ rateLabel.textContent = rateText(rateEl.value); });
+
+  // ---- Samples / clear
+  document.getElementById("sampleUrduBtn").addEventListener("click", function(){
+    textUrdu.value = SAMPLE_URDU; textUrdu.dispatchEvent(new Event("input")); textUrdu.focus();
+  });
+  document.getElementById("clearUrduBtn").addEventListener("click", function(){
+    textUrdu.value = ""; textUrdu.dispatchEvent(new Event("input")); setStatus(""); resultEl.style.display = "none";
+  });
+  document.getElementById("sampleEnglishBtn").addEventListener("click", function(){
+    textEnglish.value = SAMPLE_ENGLISH; textEnglish.dispatchEvent(new Event("input")); textEnglish.focus();
+  });
+  document.getElementById("clearEnglishBtn").addEventListener("click", function(){
+    textEnglish.value = ""; textEnglish.dispatchEvent(new Event("input")); setStatus(""); resultEl.style.display = "none";
+  });
+  document.getElementById("sampleTranslateBtn").addEventListener("click", function(){
+    textEnSource.value = SAMPLE_TRANSLATE; textEnSource.dispatchEvent(new Event("input")); textEnSource.focus();
+  });
+  document.getElementById("clearTranslateBtn").addEventListener("click", function(){
+    textEnSource.value = ""; textEnSource.dispatchEvent(new Event("input"));
+    textTranslated.value = ""; textTranslated.dispatchEvent(new Event("input"));
+    setTrStatus(""); setStatus(""); resultEl.style.display = "none";
+  });
+
+  // ---- Active text/voice for Generate + Preview
+  function activeText(){
+    if (mode === "english") return textEnglish.value.trim();
+    if (mode === "translate") return textTranslated.value.trim();
+    return textUrdu.value.trim();
+  }
+  function emptyMessage(){
+    if (mode === "english") return "Please paste or type some English text first.";
+    if (mode === "translate") return "There is no Urdu translation to speak yet — type English above and press Translate to Urdu first (or type Urdu directly in the translation box).";
+    return "Please paste or type some Urdu text first.";
+  }
+
+  // ---- Translate
+  var translateBtn = document.getElementById("translateBtn");
+  translateBtn.addEventListener("click", function(){
+    var text = textEnSource.value.trim();
+    if (!text) { setTrStatus("Please type or paste some English text first.", "error"); return; }
+    translateBtn.disabled = true;
+    translateBtn.textContent = "⏳ Translating…";
+    setTrStatus("Sending your text to the translation service…");
+    fetch("/api/translate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: text})
+    }).then(function(r){
+      return r.json().then(function(data){ return {ok: r.ok, data: data}; });
+    }).then(function(res){
+      if (!res.ok) throw new Error(res.data.error || "Translation failed.");
+      textTranslated.value = res.data.translated || "";
+      textTranslated.dispatchEvent(new Event("input"));
+      setTrStatus("Done — read the Urdu below, edit anything you like, then choose a voice and press Generate.", "ok");
+    }).catch(function(err){
+      setTrStatus(err.message, "error");
+    }).finally(function(){
+      translateBtn.disabled = false;
+      translateBtn.textContent = "🔁 Translate to Urdu";
+    });
+  });
+
+  // ---- Generate (server TTS)
+  genBtn.addEventListener("click", function(){
+    var text = activeText();
+    if (!text) { setStatus(emptyMessage(), "error"); return; }
+    var voice = voiceByMode[mode];
+    genBtn.disabled = true;
+    genBtn.textContent = "⏳ Generating… long text can take a minute";
+    setStatus("Sending your text to the voice service…");
+    resultEl.style.display = "none";
+    fetch("/api/tts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: text, voice: voice, rate: parseInt(rateEl.value, 10)})
+    }).then(function(r){
+      return r.json().then(function(data){ return {ok: r.ok, data: data}; });
+    }).then(function(res){
+      if (!res.ok) throw new Error(res.data.error || "Generation failed.");
+      var base = (mode === "english") ? "english-voice" : "urdu-voice";
+      player.src = res.data.mp3_url;
+      mp3Link.href = res.data.mp3_url;
+      mp3Link.setAttribute("download", base + ".mp3");
+      if (res.data.srt_url) { srtLink.href = res.data.srt_url; srtLink.setAttribute("download", base + ".srt"); srtLink.style.display = ""; }
+      else { srtLink.style.display = "none"; }
+      resultEl.style.display = "block";
+      setStatus("Done — your voice is ready. Press play or download the MP3.", "ok");
+    }).catch(function(err){
+      setStatus(err.message + " You can still listen with the Preview button.", "error");
+    }).finally(function(){
+      genBtn.disabled = false;
+      genBtn.textContent = "🔊 Generate Voice & MP3";
+    });
+  });
+
+  // ---- Browser-voice preview fallback (Web Speech API).
+  // Respects the mode's language: English modes look for an English
+  // device voice, Urdu modes for an Urdu one. No MP3 is produced - it
+  // is a listening fallback only, and we say so on the page.
+  document.getElementById("previewBtn").addEventListener("click", function(){
+    var text = activeText();
+    if (!text) { setStatus(emptyMessage(), "error"); return; }
+    if (!("speechSynthesis" in window)) {
+      setStatus("Sorry — this browser does not have a built-in voice for preview.", "error"); return;
+    }
+    window.speechSynthesis.cancel();
+    var isEnglish = (mode === "english");
+    var u = new SpeechSynthesisUtterance(text.slice(0, 1500));
+    var voices = window.speechSynthesis.getVoices();
+    var langPrefix = isEnglish ? "en" : "ur";
+    var matching = voices.filter(function(v){ return (v.lang || "").toLowerCase().indexOf(langPrefix) === 0; });
+    var voice = voiceByMode[mode];
+    if (matching.length) {
+      var hint = {uzma: "uzma", asad: "asad", aria: "aria", guy: "guy"}[voice] || "";
+      var pick = matching.filter(function(v){ return hint && (v.name || "").toLowerCase().indexOf(hint) >= 0; })[0] || matching[0];
+      u.voice = pick; u.lang = pick.lang;
+      setStatus("Preview playing with your browser's voice…", "ok");
+    } else {
+      u.lang = isEnglish ? "en-US" : "ur-PK";
+      setStatus("No " + (isEnglish ? "English" : "Urdu") + " voice was found on this device — preview may sound wrong. The Generate button uses the proper voices.", "error");
+    }
+    var r = 1 + (parseInt(rateEl.value, 10) / 100);
+    u.rate = Math.min(1.5, Math.max(0.6, r));
+    window.speechSynthesis.speak(u);
+  });
+})();
+</script>
+</body>
+</html>

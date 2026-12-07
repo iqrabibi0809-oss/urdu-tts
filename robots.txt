@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Replace https://example.com with the real domain when the site goes live.
+Sitemap: https://example.com/sitemap.xml

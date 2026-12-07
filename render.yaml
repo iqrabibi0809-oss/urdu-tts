@@ -1,0 +1,15 @@
+# Render Blueprint for the Urdu + English Text to Speech backend.
+# In Render choose: New -> Blueprint, connect the GitHub repo that
+# contains this file, and Render creates the service below for you.
+# The plan is FREE ($0) - no credit card needed for the free tier.
+services:
+  - type: web
+    name: urdu-tts
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -u server.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
